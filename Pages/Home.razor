@@ -1,0 +1,72 @@
+﻿@page "/"
+@inject IJSRuntime JS
+@implements IDisposable
+
+<PageTitle>Завдання Blazor 2</PageTitle>
+
+<h2>Демонстрація вимог</h2>
+
+<hr />
+<h4>1. Two-way binding</h4>
+<p>Введи текст, і він одразу оновиться поруч:</p>
+<input @bind="TwoWayText" @bind:event="oninput" placeholder="Пиши сюди..." />
+<p>Результат: <strong>@TwoWayText</strong></p>
+
+<hr />
+<h4>2. Використання cascading value</h4>
+<input @bind="CascadingText" @bind:event="oninput" placeholder="Текст для передачі вниз..." />
+<CascadingValue Value="CascadingText">
+    <ChildComponent />
+</CascadingValue>
+
+<hr />
+<h4>3. Виклик JS з C#</h4>
+<button @onclick="CallJsFromCSharp">Викликати JavaScript Alert</button>
+
+<hr />
+<h4>4. Виклик C# з JS</h4>
+<button @onclick="TriggerJsToCallCSharp">Запустити JS, який викличе C#</button>
+<p>Статус: <strong>@CSharpMethodStatus</strong></p>
+
+@code {
+    // 1. Two-way binding
+    private string TwoWayText = "";
+
+    // 2. Cascading value
+    private string CascadingText = "Привіт з головного компонента!";
+
+    // 3. Виклик JS з C#
+    private async Task CallJsFromCSharp()
+    {
+        await JS.InvokeVoidAsync("showJsAlert", "Цей текст відправлено з C# у JS!");
+    }
+
+    // 4. Виклик C# з JS
+    private string CSharpMethodStatus = "Очікування...";
+    private DotNetObjectReference<Home>? objRef;
+
+    protected override void OnInitialized()
+    {
+        objRef = DotNetObjectReference.Create(this);
+    }
+
+    private async Task TriggerJsToCallCSharp()
+    {
+        if (objRef != null)
+        {
+            await JS.InvokeVoidAsync("callCSharpMethod", objRef);
+        }
+    }
+
+    [JSInvokable]
+    public void UpdateTextFromJS()
+    {
+        CSharpMethodStatus = "Успішно! Метод C# викликано з JavaScript!";
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        objRef?.Dispose();
+    }
+}

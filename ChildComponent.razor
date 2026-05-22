@@ -1,0 +1,9 @@
+﻿<div style="border: 2px dashed #0078d7; padding: 10px; margin-top: 10px;">
+    <h5>Це дочірній компонент</h5>
+    <p>Значення отримане через <b>Cascading Value</b>: <strong style="color:red;">@SharedMessage</strong></p>
+</div>
+
+@code {
+    [CascadingParameter]
+    public string SharedMessage { get; set; } = string.Empty;
+}
